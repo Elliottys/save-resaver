@@ -1,2 +1,2 @@
 # super-save-saver
-Requirse Firebase
+Requires Firebase
