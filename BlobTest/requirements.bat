@@ -1,2 +1,3 @@
 dotnet add package Azure.Storage.Blobs
 dotnet add package Azure.Identity
+setx AZURE_STORAGE_CONNECTION_STRING "DefaultEndpointsProtocol=https;AccountName=saveresaver;AccountKey=ViSKSKzSLM6iwDdD7FHfOfUJrKnVkRIPEyTqcPvJit4KqYVaq+1WEU5drh5lgrZd9KoBlkfIyN+R+AStVbEi1w==;EndpointSuffix=core.windows.net"

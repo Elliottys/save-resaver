@@ -1,2 +1,0 @@
-firebase login
-pause
