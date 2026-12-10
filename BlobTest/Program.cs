@@ -1,7 +1,8 @@
-﻿using Azure.Storage.Blobs;
+﻿using Azure.Identity;
+using Azure.Storage.Blobs;
 using Azure.Storage.Blobs.Models;
+using Azure.Storage.Blobs.Specialized;
 using System;
 using System.IO;
 
-// See https://aka.ms/new-console-template for more information
 Console.WriteLine("Hello, World!");
