@@ -1,21 +1,58 @@
 ﻿using Azure.Storage.Blobs;
 using Azure.Storage.Blobs.Models;
 using System;
+using System.Windows.Forms;
 using System.IO;
 
 /*
- * SET UP EVERYTHING
+* SET UP EVERYTHING
 */
 
-// Retrieve the connection string for use with the application. 
+// Gets our credentials through the environment variable and create a BlobServiceClient with it
 string connectionString = Environment.GetEnvironmentVariable("AZURE_STORAGE_CONNECTION_STRING");
-
-// Create a BlobServiceClient object 
 var blobServiceClient = new BlobServiceClient(connectionString);
 
+// Create directories for use with application
+var uploadDirectory = Directory.CreateDirectory("Files to Upload");
+var downloadDirectory = Directory.CreateDirectory("Files Downloaded");
+
 /*
- * UPLOAD
+* APPLICATION
 */
+
+Console.Write("Please choose an operation.\n" +
+    "1. Download files\n" +
+    "2. Upload files\n" +
+    "3. Exit\n" +
+    "\nEnter a number: ");
+
+string Key = Console.ReadLine();
+
+if (Key == "1")
+{
+    Console.WriteLine("Downloading files from network...");
+}
+else if (Key == "2")
+{
+    Console.WriteLine("Uploading files to network...");
+}
+else if (Key == "3")
+{
+    Console.WriteLine("Thank you for using Save Resaver");
+    Application.Exit();
+}
+else
+{
+    Console.Clear();
+    Console.WriteLine("Please choose a valid option.\n");
+    Application.Restart();
+}
+
+/*
+    * UPLOAD
+*/
+
+/*
 
 //Create a unique name for the container
 string containerName = "quickstartblobs" + Guid.NewGuid().ToString();
@@ -70,3 +107,4 @@ File.Delete(localFilePath);
 File.Delete(downloadFilePath);
 
 Console.WriteLine("Done");
+*/
