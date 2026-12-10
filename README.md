@@ -1,4 +1,4 @@
-# super-save-saver
-Requires Firebase
+# save-resaver
+Requires Azure
 
-https://console.firebase.google.com/project/super-save-saver/overview
+https://
