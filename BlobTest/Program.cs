@@ -1,16 +1,13 @@
 ﻿using Azure.Storage.Blobs;
 using Azure.Storage.Blobs.Models;
-using System;
-using System.Windows.Forms;
 using System.IO;
-using Microsoft.Extensions.Azure;
 
 /*
 * SET UP EVERYTHING
 */
 
 // Gets our credentials through the environment variable and create a BlobServiceClient with it
-string connectionString = Environment.GetEnvironmentVariable("AZURE_STORAGE_CONNECTION_STRING");
+string connectionString = Environment.GetEnvironmentVariable("AZURE_STORAGE_CONNECTION_STRING") ?? "";
 var blobServiceClient = new BlobServiceClient(connectionString);
 
 // Create directories for use with application
@@ -27,7 +24,7 @@ Console.Write("Please choose an operation.\n" +
     "3. Exit\n" +
     "\nEnter a choice: ");
 
-string choice = Console.ReadLine();
+string choice = Console.ReadLine() ?? "0";
 
 if (choice == "1")
 {
@@ -36,15 +33,19 @@ if (choice == "1")
     // Get all containers
     foreach (var container in blobServiceClient.GetBlobContainers())
     {
-        Console.WriteLine(container.Name);
+        var filePath = downloadDirectory.FullName;
 
         BlobContainerClient client = blobServiceClient.GetBlobContainerClient(container.Name);
 
         await foreach (BlobItem blobItem in client.GetBlobsAsync())
         {
             Console.WriteLine("\t" + blobItem.Name);
-        }
+            BlobClient blobClient = client.GetBlobClient(blobItem.Name);
 
+            var directory = Directory.CreateDirectory(downloadDirectory + "\\" + container.Name);
+
+            await blobClient.DownloadToAsync(directory + "\\" + blobItem.Name);
+        }
     }
 
     // Download files to downloadDirectory
