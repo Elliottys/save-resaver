@@ -3,6 +3,7 @@ using Azure.Storage.Blobs.Models;
 using System;
 using System.Windows.Forms;
 using System.IO;
+using Microsoft.Extensions.Azure;
 
 /*
 * SET UP EVERYTHING
@@ -24,24 +25,60 @@ Console.Write("Please choose an operation.\n" +
     "1. Download files\n" +
     "2. Upload files\n" +
     "3. Exit\n" +
-    "\nEnter a number: ");
+    "\nEnter a choice: ");
 
-string Key = Console.ReadLine();
+string choice = Console.ReadLine();
 
-if (Key == "1")
+if (choice == "1")
 {
     Console.WriteLine("Downloading files from network...");
+
+    // Get all containers
+    foreach (var container in blobServiceClient.GetBlobContainers())
+    {
+        Console.WriteLine(container.Name);
+
+        BlobContainerClient client = blobServiceClient.GetBlobContainerClient(container.Name);
+
+        await foreach (BlobItem blobItem in client.GetBlobsAsync())
+        {
+            Console.WriteLine("\t" + blobItem.Name);
+        }
+
+    }
+
+    // Download files to downloadDirectory
+
 }
-else if (Key == "2")
+else if (choice == "2") // Upload
 {
     Console.WriteLine("Uploading files to network...");
+
+    // Create the container and return a container client object
+    BlobContainerClient containerClient = await blobServiceClient.CreateBlobContainerAsync(DateTime.Now.Ticks.ToString());
+
+
+    // Read all files from uploadDirectory
+    var files = uploadDirectory.EnumerateFiles();
+
+    foreach (var file in files)
+    {
+        var filePath = file.DirectoryName + "\\" + file.Name;
+
+        // Get a reference to a blob
+        BlobClient blobClient = containerClient.GetBlobClient(file.Name);
+
+        // Upload file to container with file path
+        Console.WriteLine(filePath);
+        await blobClient.UploadAsync(filePath);
+    }
 }
-else if (Key == "3")
+else if (choice == "3") // Exit app
 {
     Console.WriteLine("Thank you for using Save Resaver");
     Application.Exit();
 }
-else
+else // Invalid choice
 {
     Console.Clear();
     Console.WriteLine("Please choose a valid option.\n");
@@ -49,34 +86,6 @@ else
 }
 
 /*
-    * UPLOAD
-*/
-
-/*
-
-//Create a unique name for the container
-string containerName = "quickstartblobs" + Guid.NewGuid().ToString();
-
-// Create the container and return a container client object
-BlobContainerClient containerClient = await blobServiceClient.CreateBlobContainerAsync(containerName);
-
-// Create a local file in the ./data/ directory for uploading and downloading
-string localPath = "data";
-Directory.CreateDirectory(localPath);
-string fileName = "quickstart" + Guid.NewGuid().ToString() + ".txt";
-string localFilePath = Path.Combine(localPath, fileName);
-
-// Write text to the file
-await File.WriteAllTextAsync(localFilePath, "Hello, World!");
-
-// Get a reference to a blob
-BlobClient blobClient = containerClient.GetBlobClient(fileName);
-
-Console.WriteLine("Uploading to Blob storage as blob:\n\t {0}\n", blobClient.Uri);
-
-// Upload data from the local file
-await blobClient.UploadAsync(localFilePath, true);
-
 Console.WriteLine("Listing blobs...");
 
 // List all blobs in the container
